@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ランニング記録</title>
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="ランニング記録">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#eef2f4;--surface:#ffffff;--ink:#12202b;--sub:#5d6c78;--line:#d5dde2;
+  --accent:#0b7a75;--accent-ink:#ffffff;--bar:#9fd3cf;--danger:#b3261e;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10181e;--surface:#18232b;--ink:#e8eff3;--sub:#93a3ae;--line:#2a3944;
+    --accent:#4fd1c5;--accent-ink:#06201d;--bar:#2c5a58;--danger:#ff8a80;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10181e;--surface:#18232b;--ink:#e8eff3;--sub:#93a3ae;--line:#2a3944;
+  --accent:#4fd1c5;--accent-ink:#06201d;--bar:#2c5a58;--danger:#ff8a80;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.6}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+.num{font-variant-numeric:tabular-nums}
+.hero{padding:8px 4px 20px}
+.hero .month{color:var(--sub);font-size:.95rem;margin:0}
+.hero .big{font-size:4.6rem;font-weight:900;line-height:1.05;margin:2px 0 0;letter-spacing:-.02em}
+.hero .big small{font-size:1.4rem;font-weight:500;margin-left:6px;color:var(--sub);letter-spacing:0}
+.stats{display:flex;gap:24px;margin:6px 0 0;color:var(--sub);font-size:.95rem}
+.stats b{color:var(--ink);font-weight:700}
+.week{display:flex;align-items:flex-end;gap:6px;height:72px;margin:18px 0 0}
+.week div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.week i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.week span{font-size:.7rem;color:var(--sub);margin-top:4px}
+.week .today i{background:var(--accent)}
+form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:flex;flex-direction:column;font-size:.8rem;color:var(--sub);gap:4px}
+label.wide{grid-column:1/-1}
+input{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:44px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.time{display:flex;gap:8px;align-items:center}
+.time select{flex:1;min-width:0;width:auto;padding:10px 6px}
+label{min-width:0}
+input[type="date"]{min-width:0}
+button.add{grid-column:1/-1;font:inherit;font-weight:700;font-size:1rem;min-height:48px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.err{grid-column:1/-1;color:var(--danger);font-size:.85rem;margin:0;min-height:1.2em}
+[hidden]{display:none !important}
+select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:44px}
+select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.race{margin-bottom:20px}
+form h2{grid-column:1/-1;margin:0}
+.rv{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.rv .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rv .nm{font-weight:700;font-size:1.1rem;margin:0;word-break:break-word}
+.rv .left{font-weight:900;font-size:1.3rem;color:var(--accent);white-space:nowrap}
+.rv .meta{color:var(--sub);font-size:.85rem;margin:2px 0 0}
+.rv .row{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.rv button{font:inherit;font-size:.9rem;min-height:40px;padding:0 14px;border-radius:8px;cursor:pointer}
+.rv .go{border:0;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.rv .go:disabled{opacity:.6;cursor:default}
+.rv .clr{border:1px solid var(--line);background:none;color:var(--sub)}
+.rv .clr.confirm{color:var(--danger);border-color:var(--danger);font-weight:700}
+.comment{white-space:pre-wrap;font-size:.95rem;margin:14px 0 0;word-break:break-word}
+.note{color:var(--sub);font-size:.75rem;margin:8px 0 0}
+form .note{grid-column:1/-1;margin:0;min-height:1.1em}
+h2{font-size:1rem;margin:28px 4px 8px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+li .d{color:var(--sub);font-size:.85rem}
+li .k{font-weight:700;font-size:1.15rem;text-align:right}
+li .m{color:var(--sub);font-size:.85rem;text-align:right}
+li .memo{grid-column:1/-1;font-size:.9rem;word-break:break-word}
+li button{grid-column:1/-1;justify-self:end;font:inherit;font-size:.8rem;color:var(--sub);background:none;border:0;padding:6px 0;min-height:32px;cursor:pointer}
+li button.confirm{color:var(--danger);font-weight:700}
+.empty{color:var(--sub);padding:16px 4px;font-size:.95rem}
+.status{color:var(--sub);font-size:.75rem;margin:20px 4px 0}
+:root{--warm:#d9480f;--tint:#e3f3f1;--blue:#2b5fd9;--hero-a:#0b857f;--hero-b:#064e57}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--warm:#ffa45c;--tint:#16393a;--blue:#8fb1ff;--hero-a:#0d6b66;--hero-b:#073a40}}
+:root[data-theme="dark"]{--warm:#ffa45c;--tint:#16393a;--blue:#8fb1ff;--hero-a:#0d6b66;--hero-b:#073a40}
+.hero{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;border-radius:20px;padding:20px 18px 14px;margin-bottom:16px}
+.hero .month,.hero .big small,.hero .stats,.hero .week span{color:rgba(255,255,255,.82)}
+.hero .stats b{color:#fff}
+.hero .week i{background:rgba(255,255,255,.4)}
+.hero .week .today i{background:#ffd43b}
+.rv{border-top:5px solid var(--warm)}
+.rv .left{color:var(--warm)}
+#raceForm{border-top:5px solid var(--warm)}
+form h2{color:var(--accent)}
+#form{border-top:5px solid var(--accent)}
+button.add{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff}
+.mypage{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 14px;margin:0 0 20px;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mypage b{color:var(--blue);white-space:nowrap}
+.mypage span{flex:1;min-width:0;color:var(--sub);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mypage i{font-style:normal;color:var(--blue);transition:transform .2s}
+.mypage[aria-expanded="true"]{margin-bottom:10px}
+.mypage[aria-expanded="true"] i{transform:rotate(180deg)}
+#profileForm{margin-bottom:20px;border-top:5px solid var(--blue)}
+#profileForm h2{color:var(--blue)}
+main>h2{border-left:5px solid var(--warm);padding-left:10px}
+li .k{color:var(--accent)}
+li .m{color:var(--blue)}
+.term{font:inherit;background:none;border:0;border-bottom:2px dotted var(--accent);padding:0 0 1px;margin:0;color:var(--accent);font-weight:700;cursor:pointer;display:inline}
+.gloss{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--accent);background:var(--tint);border-radius:0 8px 8px 0;font-size:.85rem;line-height:1.6}
+.gloss b{display:block;color:var(--accent);margin-bottom:2px}
+input[type="date"]{-webkit-appearance:none;appearance:none;display:block;text-align:center;text-align-last:center}
+input[type="date"]::-webkit-date-and-time-value{text-align:center}
+.pb{grid-column:1/-1;display:grid;gap:8px}
+.pbrow{display:flex;align-items:center;gap:8px}
+.pbrow>span:first-child{width:5.2em;font-size:.85rem;color:var(--sub)}
+#raceCancel,#runCancel{grid-column:1/-1;font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--sub);cursor:pointer}
+.acts{grid-column:1/-1;display:flex;justify-content:flex-end;gap:16px}
+.cheer{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--tint);border-left:5px solid var(--warm);font-size:.95rem;font-weight:700}
+textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-width:0;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ai{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:grid;gap:10px}
+.ai .time{align-items:stretch}
+.ai .time button{flex:0 0 auto;white-space:nowrap}
+main{display:flex;flex-direction:column}
+.hero{order:0}#mypageBtn{order:1}#profileForm{order:2}.race{order:3}#form{order:4}.cheer{order:5}main>h2{order:6}#list{order:7}.status{order:8}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-live="polite">
+    <p class="month" id="monthLabel"></p>
+    <p class="big num"><span id="monthKm">0.0</span><small>km</small></p>
+    <div class="stats num"><span><b id="monthCount">0</b> 回</span><span>平均ペース <b id="monthPace">–</b></span></div>
+    <div class="week num" id="week" aria-label="直近7日間の距離"></div>
+  </section>
+
+  <section class="race" aria-label="ターゲットレース">
+    <form id="raceForm" autocomplete="off">
+      <h2>ターゲットレースを登録</h2>
+      <label class="wide">レース名<input type="text" id="rName" maxlength="40" required></label>
+      <label>開催日<input type="date" id="rDate" required></label>
+      <label>種目<select id="rDist"><option value="5">5km</option><option value="10">10km</option><option value="21.0975" selected>ハーフマラソン</option><option value="42.195">フルマラソン</option></select></label>
+      <label class="wide">目標タイム（任意）<span class="time" id="rGoal"></span></label>
+      <p class="err" id="rErr" role="alert"></p>
+      <button class="add" type="submit" id="raceSave">レースを登録</button>
+      <button type="button" id="raceCancel" hidden>キャンセル</button>
+    </form>
+    <div class="rv" id="raceView" hidden>
+      <div class="top"><p class="nm" id="raceName"></p><span class="left num" id="raceLeft"></span></div>
+      <p class="meta num" id="raceMeta"></p>
+      <p class="comment" id="comment" aria-live="polite"></p>
+      <div class="gloss" id="gloss" hidden></div>
+      <p class="note" id="commentAt"></p>
+      <div class="ai" id="aiBox">
+        <p class="note" id="aiNow"></p>
+        <button type="button" class="go" id="aiAsk">練習メニュー</button>
+        <textarea id="aiPrompt" rows="5" readonly hidden></textarea>
+        <label class="wide">AIの回答を貼り付け<textarea id="aiReply" rows="4" placeholder="AIの回答をここに貼り付けます"></textarea></label>
+        <button type="button" class="go" id="aiShow">回答をコメントとして表示</button>
+        <p class="note" id="aiMsg" role="status"></p>
+      </div>
+      <div class="row">
+        <button type="button" class="go" id="suggest">練習メニューを提案</button>
+        <button type="button" class="clr" id="raceEdit">修正</button>
+        <button type="button" class="clr" id="raceClear">登録を解除</button>
+      </div>
+      <p class="note">コメントはAIが記録をもとに作成した提案です。色付きの用語をタップすると、解説が表示されます。体調に合わせて調整し、痛みがあるときは休んでください。</p>
+    </div>
+  </section>
+
+  <button type="button" class="mypage" id="mypageBtn" aria-expanded="false" aria-controls="profileForm"><b>マイページ</b><span id="mypageSum"></span><i aria-hidden="true">▾</i></button>
+  <form id="profileForm" autocomplete="off" hidden>
+    <h2>プロフィール（任意）</h2>
+    <label class="wide">使うAI（コメント・練習提案）<select id="pAI"></select></label>
+    <label class="wide">直近のレース結果（種目）<select id="pRDist"></select></label>
+    <label class="wide">直近のレース結果（タイム）<span class="time" id="pRTime"></span></label>
+    <label>週に走れる日数<select id="pDays"></select></label>
+    <label>最大心拍数（bpm）<input type="number" id="pHr" inputmode="numeric" min="120" max="230" placeholder="例：185"></label>
+    <label>ふるさと<select id="pPref"></select></label>
+    <label>練習強度の希望<select id="pInt"></select></label>
+    <label class="wide">リスク許容度<select id="pRisk"></select></label>
+    <p class="note">自己ベスト（任意）</p><div class="pb" id="pbBox"></div>
+    <label class="wide">現在の痛みや違和感<select id="pPain"></select></label>
+    <p class="note" id="pMsg" role="status"></p>
+    <button class="add" type="submit">プロフィールを保存</button>
+  </form>
+
+  <form id="form" autocomplete="off">
+    <label class="wide">日付<input type="date" id="date" required></label>
+    <label class="wide">距離（km）<span class="time" id="km"></span></label>
+    <label class="wide">時間
+      <span class="time"><select id="hr" aria-label="時間"></select><select id="min" aria-label="分"></select>
+      <select id="sec" aria-label="秒"></select></span>
+    </label>
+    <label class="wide">平均心拍数（bpm・任意）<input type="number" id="avgHr" inputmode="numeric" min="40" max="230" placeholder="例：150"></label>
+    <label class="wide">メモ<input type="text" id="memo" maxlength="80" placeholder="コース、体調、天気など"></label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="add" type="submit" id="runSave">記録を追加</button>
+    <button type="button" id="runCancel" hidden>キャンセル</button>
+  </form>
+
+  <p class="cheer" id="cheer" hidden></p>
+  <h2>これまでの記録</h2>
+  <ul id="list"></ul>
+  <p class="status" id="status"></p>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const KEY = "runlog.v1";
+let runs = [];
+let remote = null;
+let pendingDelete = null;
+let race = null;
+let pendingRaceClear = false;
+let profile = {};
+let commentMsg = "";
+let editingRace = false;
+let wantCheer = false;
+let editingRun = null;
+
+function lsLoad(){ try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch(e){ return []; } }
+function lsSave(){ try { localStorage.setItem(KEY, JSON.stringify(runs)); localStorage.setItem(RKEY, JSON.stringify(race)); localStorage.setItem("runlog.profile.v1", JSON.stringify(profile)); } catch(e){} }
+function setStatus(t){ $("#status").textContent = t; }
+async function persist(){
+  lsSave();
+  if (remote) { try { await remote.set({ runs, race: race || null, profile }); } catch(e){ setStatus("アカウントへの保存に失敗しました。この端末には保存されています。"); } }
+}
+
+const pad = n => String(n).padStart(2, "0");
+function todayStr(){ const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function fmtTime(s){ const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return h ? h + ":" + pad(m) + ":" + pad(x) : m + ":" + pad(x); }
+function fmtPace(sec, km){
+  if (!km || !sec) return "–";
+  let p = sec / km, m = Math.floor(p/60), s = Math.round(p%60);
+  if (s === 60) { m++; s = 0; }
+  return m + ":" + pad(s) + "/km";
+}
+
+function render(){
+  const now = todayStr();
+  renderRace();
+  const ym = now.slice(0, 7);
+  $("#monthLabel").textContent = now.slice(0,4) + "年" + Number(now.slice(5,7)) + "月の走行距離";
+  const mr = runs.filter(r => r.date.startsWith(ym));
+  const km = mr.reduce((a, r) => a + r.km, 0);
+  const sec = mr.reduce((a, r) => a + r.sec, 0);
+  $("#monthKm").textContent = km.toFixed(1);
+  $("#monthCount").textContent = mr.length;
+  $("#monthPace").textContent = fmtPace(sec, km);
+
+  const week = $("#week"); week.textContent = "";
+  const days = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push({ key: d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()), label: d.getDate() }); }
+  days.forEach(d => d.km = runs.filter(r => r.date === d.key).reduce((a, r) => a + r.km, 0));
+  const max = Math.max(5, ...days.map(d => d.km));
+  days.forEach(d => {
+    const col = document.createElement("div"); if (d.key === now) col.className = "today";
+    const bar = document.createElement("i"); bar.style.height = (d.km / max * 100) + "%"; bar.title = d.km.toFixed(1) + " km";
+    const lb = document.createElement("span"); lb.textContent = d.label;
+    col.append(bar, lb); week.append(col);
+  });
+
+  const ul = $("#list"); ul.textContent = "";
+  if (!runs.length) { const p = document.createElement("li"); p.className = "empty"; p.textContent = "まだ記録がありません。上のフォームから最初のランを追加しましょう。"; ul.append(p); return; }
+  [...runs].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).forEach(r => {
+    const li = document.createElement("li");
+    const d = document.createElement("span"); d.className = "d"; d.textContent = r.date.replace(/-/g, "/");
+    const k = document.createElement("span"); k.className = "k num"; k.textContent = r.km.toFixed(2) + " km";
+    const t = document.createElement("span"); t.className = "d num"; t.textContent = fmtTime(r.sec);
+    const m = document.createElement("span"); m.className = "m num"; m.textContent = fmtPace(r.sec, r.km) + (r.hr ? " ・ " + r.hr + "bpm" : "");
+    li.append(d, k, t, m);
+    if (r.memo) { const me = document.createElement("span"); me.className = "memo"; me.textContent = r.memo; li.append(me); }
+    const del = document.createElement("button"); del.type = "button";
+    const armed = pendingDelete === r.id;
+    del.textContent = armed ? "もう一度押すと削除" : "削除"; if (armed) del.className = "confirm";
+    del.onclick = () => {
+      if (pendingDelete === r.id) { runs = runs.filter(x => x.id !== r.id); pendingDelete = null; persist(); }
+      else { pendingDelete = r.id; setTimeout(() => { if (pendingDelete === r.id) { pendingDelete = null; render(); } }, 3000); }
+      render();
+    };
+    const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "修正"; edit.onclick = () => startEditRun(r);
+    const acts = document.createElement("div"); acts.className = "acts"; acts.append(edit, del); li.append(acts); ul.append(li);
+  });
+}
+
+const DIST = { "5": "5km", "10": "10km", "21.0975": "ハーフマラソン", "42.195": "フルマラソン" };
+const RKEY = "runlog.race.v1";
+function raceLoad(){ try { return JSON.parse(localStorage.getItem(RKEY) || "null"); } catch(e){ return null; } }
+function keyOf(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function daysUntil(s){ const [y, m, d] = s.split("-").map(Number); const n = new Date(); n.setHours(0,0,0,0); return Math.round((new Date(y, m-1, d) - n) / 86400000); }
+function weekStats(){
+  const out = [];
+  for (let w = 0; w < 4; w++) {
+    const e = new Date(); e.setDate(e.getDate() - 7*w);
+    const s = new Date(e); s.setDate(s.getDate() - 6);
+    const a = keyOf(s), b = keyOf(e);
+    const rs = runs.filter(r => r.date >= a && r.date <= b);
+    out.push({ km: rs.reduce((x, r) => x + r.km, 0), sec: rs.reduce((x, r) => x + r.sec, 0), n: rs.length, longest: rs.reduce((x, r) => Math.max(x, r.km), 0) });
+  }
+  return out;
+}
+function buildPrompt(){
+  const wk = weekStats().map((w, i) => (i === 0 ? "直近7日" : i + "週前の7日間") + ": " + w.km.toFixed(1) + "km / " + w.n + "回 / 最長" + w.longest.toFixed(1) + "km" + (w.km ? " / 平均ペース " + fmtPace(w.sec, w.km) : "")).join("\n");
+  return "あなたはランニングコーチです。次のデータだけを根拠に、ランナーへのコメントを日本語で書いてください。\n" +
+    "条件:\n- 全体で800字以内。プレーンテキストで、Markdown記法は使わない\n- 構成は、現状の評価（数値を引用する）、開催日までの週ごとのスケジュール感（基礎づくり・強化・調整などの時期の区切りと、各時期の週間走行距離の目安）、今週の練習メニュー（曜日ごとの例を3〜5行。各練習に、目標心拍数をbpmの範囲で、ペースを分:秒/kmの範囲で具体的に書く）、注意点を1つ\n- データから判断できないこと（怪我、体調、過去の実績）は推測せず、必要なら前提を明記する\n- 開催日までの日数に応じて、基礎づくり・強化・調整のどの時期かを示す\n- プロフィールの痛みが「あり」の場合は、強度の高い練習を提案せず、休養を優先し、専門家に相談するよう促す。「なし」または未入力の場合も、痛みが出たら休養するよう一言添える\n- プロフィールの未入力の項目は推測で補わず、使えるデータだけで前提を明記する\n- 心拍数とペースは、渡された「参考値」「直近の個別ラン」「プロフィール」の数値だけを根拠にし、根拠にした数値を示す。最大心拍数が未入力の場合は、心拍数は書かずペースのみ示す。直近のランに心拍とペースの両方がある場合は、その関係を踏まえる。換算タイムなどの推定値は、推定と明記して断定しない\n- 通算の記録（回数、合計距離、月別距離、週間最大）を毎回精査し、増減の傾向と、現在の走行量が開催日に向けて十分かを数値で述べる。自己ベストがあれば走力の根拠に使う\n- プロフィールの練習強度（5段階）とリスク許容度に合わせて、週間走行距離の増やし方、高強度練習（インターバルやテンポ走など）の回数、休養日の数を調整し、調整した点を一言で述べる。ただし痛みが「あり」の場合は、この設定より安全を優先する\n\n" +
+    "今日: " + todayStr() + "\nレース: " + race.name + "（" + (DIST[race.dist] || race.dist + "km") + "）\n開催日: " + race.date + "（あと" + daysUntil(race.date) + "日）\n目標タイム: " + (race.goal || "未設定") + "\n\n直近4週間の練習記録:\n" + wk + totalText() + recentText() + profileText() + refText() + cheerText();
+}
+function renderRace(){
+  const has = !!race;
+  $("#raceForm").hidden = has && !editingRace; $("#raceView").hidden = !has || editingRace; $("#raceCancel").hidden = !editingRace; $("#raceSave").textContent = editingRace ? "変更を保存" : "レースを登録";
+  if (!has) return;
+  const left = daysUntil(race.date);
+  $("#raceName").textContent = race.name;
+  $("#raceMeta").textContent = race.date.replace(/-/g, "/") + " ・ " + (DIST[race.dist] || race.dist + "km") + (race.goal ? " ・ 目標 " + race.goal : "");
+  $("#raceLeft").textContent = left > 0 ? "あと " + left + " 日" : left === 0 ? "本日開催" : "開催済み";
+  if (!$("#suggest").disabled) { if (commentMsg) $("#comment").textContent = commentMsg; else showComment(race.comment || ""); }
+  $("#commentAt").textContent = race.comment ? race.commentAt.replace(/-/g, "/") + " 時点の提案" : "";
+  $("#suggest").hidden = left < 0 || !builtin(); $("#aiBox").hidden = left < 0 || builtin(); $("#aiNow").textContent = "使うAI：" + aiName() + "。「練習メニュー」を押すと、質問文をコピーして" + aiName() + "を開きます（AIはマイページで変更できます）。";
+  $("#suggest").textContent = race.comment ? "提案を更新" : "練習メニューを提案";
+  const clr = $("#raceClear"); clr.textContent = pendingRaceClear ? "もう一度押すと解除" : "登録を解除"; clr.className = "clr" + (pendingRaceClear ? " confirm" : "");
+}
+$("#raceForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#rName").value.trim(), date = $("#rDate").value, goal = $("#rGoal").value.trim();
+  if (!name || !date) return $("#rErr").textContent = "レース名と開催日を入力してください。";
+  if (daysUntil(date) < 0) return $("#rErr").textContent = "開催日は今日以降の日付を入力してください。";
+  if (goal && !/^\d{1,2}:\d{2}(:\d{2})?$/.test(goal)) return $("#rErr").textContent = "目標タイムは 1:59:00 または 25:30 の形式で入力してください。";
+  $("#rErr").textContent = "";
+  const prev = editingRace ? race : null;
+  race = { name, date, dist: $("#rDist").value, goal };
+  if (prev && prev.comment) { race.comment = prev.comment; race.commentAt = prev.commentAt; }
+  const wasEdit = editingRace; editingRace = false;
+  setTimeout(() => { if (wasEdit && builtin()) $("#suggest").click(); }, 0);
+  persist(); render();
+});
+$("#raceClear").addEventListener("click", () => {
+  if (pendingRaceClear) { race = null; pendingRaceClear = false; persist(); }
+  else { pendingRaceClear = true; setTimeout(() => { if (pendingRaceClear) { pendingRaceClear = false; renderRace(); } }, 3000); }
+  render();
+});
+$("#suggest").addEventListener("click", async () => {
+  const btn = $("#suggest"), out = $("#comment");
+  commentMsg = ""; btn.disabled = true; out.textContent = "作成中…"; $("#gloss").hidden = true;
+  try {
+    const sample = window.claude && claude.use ? await claude.use("sample") : null;
+    if (!sample) { commentMsg = out.textContent = "この環境ではコメント機能を利用できません。"; return; }
+    const res = await sample(buildPrompt(), { modelTier: "default", cache: false, onText: ({ text }) => { out.textContent = text; } });
+    let tx = res.text; const mm = tx.match(/^ひとこと：([^\n]*)\n+/); if (mm) { showCheer(mm[1]); tx = tx.slice(mm[0].length); }
+    race.comment = tx; race.commentAt = todayStr(); persist();
+  } catch (e) {
+    commentMsg = out.textContent = e && e.code === "not_granted" ? "許可されなかったため、コメントを作成できませんでした。" : "コメントを作成できませんでした。時間をおいて再度お試しください。";
+  } finally { btn.disabled = false; renderRace(); }
+});
+
+function opts(sel, from, to, fmt){ for (let i = from; i <= to; i++) { const o = document.createElement("option"); o.value = i; o.textContent = fmt(i); sel.append(o); } }
+function mkSel(label){ const s = document.createElement("select"); s.setAttribute("aria-label", label); return s; }
+function mkDate(box, y0, y1){
+  const y = mkSel("年"), m = mkSel("月"), d = mkSel("日");
+  opts(y, y0, y1, i => i + "年"); opts(m, 1, 12, i => i + "月"); opts(d, 1, 31, i => i + "日");
+  box.append(y, m, d);
+  const fit = () => { const n = new Date(+y.value, +m.value, 0).getDate(); [...d.options].forEach(o => o.disabled = +o.value > n); if (+d.value > n) d.value = n; };
+  y.addEventListener("change", fit); m.addEventListener("change", fit);
+  Object.defineProperty(box, "value", {
+    get: () => y.value + "-" + pad(m.value) + "-" + pad(d.value),
+    set: v => { const [a, b, c] = v.split("-").map(Number); y.value = a; m.value = b; d.value = c; fit(); }
+  });
+}
+function mkGoal(box){
+  const h = mkSel("時間"), m = mkSel("分"), s = mkSel("秒");
+  opts(h, 0, 9, i => i + "時間"); opts(m, 0, 59, i => i + "分"); opts(s, 0, 59, i => i + "秒");
+  box.append(h, m, s);
+  Object.defineProperty(box, "value", {
+    get: () => (+h.value || +m.value || +s.value) ? h.value + ":" + pad(m.value) + ":" + pad(s.value) : "",
+    set: () => { h.value = m.value = s.value = "0"; }
+  });
+}
+const YR = new Date().getFullYear();
+function mkKm(box){
+  const i = mkSel("距離（整数部）"), d = mkSel("距離（小数部）");
+  opts(i, 0, 99, n => pad(n)); opts(d, 0, 99, n => pad(n));
+  const dot = document.createElement("span"), unit = document.createElement("span"); dot.textContent = "."; unit.textContent = "km"; dot.style.cssText = unit.style.cssText = "color:var(--sub);align-self:center"; box.append(i, dot, d, unit);
+  Object.defineProperty(box, "value", { get: () => (+i.value + +d.value / 100).toFixed(2), set: v => { const n = Math.round((parseFloat(v) || 0) * 100); i.value = Math.floor(n / 100); d.value = n % 100; } });
+}
+mkKm($("#km"));
+
+opts($("#hr"), 0, 9, i => i + "時間"); opts($("#min"), 0, 59, i => i + "分"); opts($("#sec"), 0, 59, i => i + "秒");
+mkTimeSel($("#rGoal"));
+$("#date").value = todayStr();
+$("#rDate").value = todayStr();
+$("#rGoal").value = "";
+
+function mkTimeSel(box){
+  const h = mkSel("時間"), m = mkSel("分"), s = mkSel("秒");
+  opts(h, 0, 9, i => i + "時間"); opts(m, 0, 59, i => i + "分"); opts(s, 0, 59, i => i + "秒");
+  box.append(h, m, s);
+  Object.defineProperty(box, "value", {
+    get: () => (+h.value || +m.value || +s.value) ? h.value + ":" + pad(m.value) + ":" + pad(s.value) : "",
+    set: v => { const p = String(v || "").split(":").map(Number); h.value = p[0] || 0; m.value = p[1] || 0; s.value = p[2] || 0; }
+  });
+}
+function addOpt(sel, v, t){ const o = document.createElement("option"); o.value = v; o.textContent = t; sel.append(o); }
+addOpt($("#pRDist"), "", "未入力"); Object.entries(DIST).forEach(([v, t]) => addOpt($("#pRDist"), v, t));
+mkTimeSel($("#pRTime"));
+const PBS = [["1.5", "1500m"], ["3", "3000m"], ["5", "5000m"], ["10", "10000m"], ["21.0975", "ハーフ"], ["42.195", "フル"]], pbEls = {};
+PBS.forEach(([k, t]) => { const row = document.createElement("div"); row.className = "pbrow"; const l = document.createElement("span"); l.textContent = t; const box = document.createElement("span"); box.className = "time"; row.append(l, box); $("#pbBox").append(row); mkTimeSel(box); pbEls[k] = box; });
+addOpt($("#pDays"), "", "未入力"); for (let i = 1; i <= 7; i++) addOpt($("#pDays"), i, i + "日");
+addOpt($("#pPain"), "", "未入力"); addOpt($("#pPain"), "no", "なし"); addOpt($("#pPain"), "yes", "あり");
+const PREFS = ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県", "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"];
+addOpt($("#pPref"), "", "未入力"); PREFS.forEach(p => addOpt($("#pPref"), p, p));
+addOpt($("#pInt"), "", "未入力"); [["1", "1：かなり軽め"], ["2", "2：軽め"], ["3", "3：標準"], ["4", "4：高め"], ["5", "5：かなり高め"]].forEach(([v, t]) => addOpt($("#pInt"), v, t));
+addOpt($("#pRisk"), "", "未入力"); [["low", "低：故障を避け、堅実に"], ["mid", "中：標準"], ["high", "高：攻めたメニューも可"]].forEach(([v, t]) => addOpt($("#pRisk"), v, t));
+function fillProfile(){ updateMypage(); PBS.forEach(([k]) => { pbEls[k].value = (profile.pb || {})[k] || ""; });
+  $("#pPref").value = profile.pref || ""; $("#pInt").value = profile.intensity || ""; $("#pRisk").value = profile.risk || ""; $("#pAI").value = profile.ai || (window.claude && claude.use ? "builtin" : "chatgpt");
+  $("#pRDist").value = profile.rDist || ""; $("#pRTime").value = profile.rTime || "";
+  $("#pDays").value = profile.days || ""; $("#pHr").value = profile.hrmax || ""; $("#pPain").value = profile.pain || "";
+}
+const GLOSS = [
+  { k: "ペース走", r: "ペース走", d: "目標レースのペース前後で、一定の速さを保って走り続ける練習。レース当日のペース感覚を身につけるために使います。" },
+  { k: "テンポ走", r: "テンポ走|閾値走|LT走", d: "「ややきつい」と感じる、乳酸閾値付近のペースで、一定時間走り続ける練習です。" },
+  { k: "インターバル走", r: "インターバル(?:走|トレーニング)?", d: "速いペースの走りと、ゆっくり走る（または休む）区間を、交互に繰り返す練習。心肺機能やスピードを高める目的で行います。" },
+  { k: "リカバリー走", r: "リカバリー(?:走|ジョグ)", d: "疲労を抜くための、ごく軽い強度の走り。距離も短めにします。" },
+  { k: "イージーラン", r: "イージー(?:ラン|走)|ジョグ", d: "楽なペースで走る練習。疲労をためにくく、走行量を積み上げるために使います。" },
+  { k: "ロング走", r: "ロング走|LSD", d: "普段より長い距離や時間を、ゆっくりめのペースで走る練習。持久力と、長く走る脚づくりが目的です。" },
+  { k: "ビルドアップ走", r: "ビルドアップ(?:走)?", d: "走りながら、少しずつペースを上げていく練習です。" },
+  { k: "流し（ストライド）", r: "流し|ストライド", d: "100m前後を、フォームを意識して軽く加速して走る短い走りです。" },
+  { k: "テーパリング", r: "テーパリング|テーパー", d: "レース前に練習量を減らして、疲労を抜きながら調子を整えることです。" },
+  { k: "心拍ゾーン1", r: "(?:心拍)?ゾーン[ 　]?1|Z1(?![0-9])", d: "最大心拍数の50〜60%（Garmin標準の区分）。ウォーミングアップや回復向きの、ごく軽い強度です。" },
+  { k: "心拍ゾーン2", r: "(?:心拍)?ゾーン[ 　]?2|Z2(?![0-9])", d: "最大心拍数の60〜70%（Garmin標準の区分）。会話ができる程度の楽な強度が目安で、有酸素能力の土台づくりに使います。" },
+  { k: "心拍ゾーン3", r: "(?:心拍)?ゾーン[ 　]?3|Z3(?![0-9])", d: "最大心拍数の70〜80%（Garmin標準の区分）。ややペースを上げた、心地よくきつい程度の有酸素の強度です。" },
+  { k: "心拍ゾーン4", r: "(?:心拍)?ゾーン[ 　]?4|Z4(?![0-9])", d: "最大心拍数の80〜90%（Garmin標準の区分）。乳酸閾値付近の、きつい強度です。テンポ走などで使われます。" },
+  { k: "心拍ゾーン5", r: "(?:心拍)?ゾーン[ 　]?5|Z5(?![0-9])", d: "最大心拍数の90〜100%（Garmin標準の区分）。最大努力に近い強度で、短時間のインターバルなどで使われます。" },
+  { k: "最大心拍数", r: "最大心拍数|HRmax", d: "全力で運動したときに出る心拍数の上限。個人差が大きく、年齢からの推定式は目安にとどまります。" },
+  { k: "乳酸閾値", r: "乳酸閾値|閾値", d: "運動強度を上げていくとき、血中の乳酸が急に増え始める強度の目安です。" }
+];
+const GRE = new RegExp(GLOSS.map(g => "(" + g.r + ")").join("|"), "g");
+function showGloss(gi){
+  const gl = $("#gloss"), g = GLOSS[gi];
+  if (!gl.hidden && gl.dataset.k === g.k) { gl.hidden = true; return; }
+  gl.dataset.k = g.k; gl.textContent = "";
+  const t = document.createElement("b"); t.textContent = g.k;
+  gl.append(t, document.createTextNode(g.d)); gl.hidden = false;
+}
+function showComment(text){
+  const c = $("#comment"); c.textContent = ""; $("#gloss").hidden = true;
+  if (!text) return;
+  let last = 0, m; const seen = new Set(); GRE.lastIndex = 0;
+  while ((m = GRE.exec(text))) {
+    const gi = m.slice(1).findIndex(x => x !== undefined);
+    if (seen.has(gi)) continue;
+    seen.add(gi);
+    c.append(document.createTextNode(text.slice(last, m.index)));
+    const b = document.createElement("button"); b.type = "button"; b.className = "term"; b.textContent = m[0];
+    b.addEventListener("click", () => showGloss(gi)); c.append(b);
+    last = m.index + m[0].length;
+  }
+  c.append(document.createTextNode(text.slice(last)));
+}
+function updateMypage(){
+  const L = [];
+  if (profile.ai) L.push(aiName());
+  if (profile.hrmax) L.push("最大心拍数 " + profile.hrmax);
+  if (profile.days) L.push("週" + profile.days + "日");
+  if (profile.rDist && profile.rTime) L.push((DIST[profile.rDist] || profile.rDist + "km") + " " + profile.rTime);
+  if (profile.pain === "yes") L.push("痛みあり");
+  $("#mypageSum").textContent = L.length ? L.join(" ・ ") : "未登録（タップして登録）";
+}
+function setMypage(open){ $("#profileForm").hidden = !open; $("#mypageBtn").setAttribute("aria-expanded", String(open)); }
+$("#mypageBtn").addEventListener("click", () => setMypage($("#profileForm").hidden));
+$("#raceEdit").addEventListener("click", () => { editingRace = true; $("#rName").value = race.name; $("#rDate").value = race.date; $("#rDist").value = race.dist; $("#rGoal").value = race.goal || ""; render(); });
+$("#raceCancel").addEventListener("click", () => { editingRace = false; render(); });
+function showCheer(t){ const c = $("#cheer"); c.textContent = t || ""; c.hidden = !t; }
+async function cheerOnly(){
+  try {
+    const sample = window.claude && claude.use ? await claude.use("sample") : null;
+    if (!sample) return;
+    const res = await sample("あなたはランニングコーチです。ランナーが記録を追加しました。数値の裏付けがある範囲で、具体的で前向きな一言を、日本語60字以内、プレーンテキストで書いてください。裏付けのない称賛はしないでください。" + dialectNote() + latestText() + recentText(), { modelTier: "default", cache: false });
+    showCheer(res.text.trim());
+  } catch (e) { /* skip */ }
+}
+function cheerText(){ const w = wantCheer; wantCheer = false; return w ? "\n\n出力の先頭行は「ひとこと：」で始め、今回追加された最新の記録を踏まえた、具体的で前向きな一言を60字以内で書く。数値の裏付けがない称賛はしない。" + dialectNote() + "2行目以降に練習提案を書く。" : ""; }
+function totalText(){
+  const left = daysUntil(race.date);
+  let s = "\n\n開催日まで: あと" + left + "日（約" + Math.ceil(left / 7) + "週間）";
+  if (!runs.length) return s;
+  const sorted = [...runs].sort((a, b) => a.date.localeCompare(b.date));
+  const km = runs.reduce((a, r) => a + r.km, 0), best = runs.reduce((a, r) => Math.max(a, r.km), 0);
+  const mon = {}, wkm = {};
+  runs.forEach(r => { const k = r.date.slice(0, 7); mon[k] = (mon[k] || 0) + r.km; const [y, m, dd] = r.date.split("-").map(Number); const d = new Date(y, m - 1, dd); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const wk = keyOf(d); wkm[wk] = (wkm[wk] || 0) + r.km; });
+  const ms = Object.keys(mon).sort().slice(-6).map(k => k + ": " + mon[k].toFixed(1) + "km").join(" / ");
+  return s + "\n\n通算の記録: " + sorted[0].date + "〜" + sorted[sorted.length - 1].date + "、" + runs.length + "回、合計" + km.toFixed(1) + "km、最長" + best.toFixed(2) + "km、週間最大" + Math.max(...Object.values(wkm)).toFixed(1) + "km\n月別距離（直近6か月）: " + ms;
+}
+function syncRunForm(){ $("#runSave").textContent = editingRun ? "変更を保存" : "記録を追加"; $("#runCancel").hidden = !editingRun; }
+function startEditRun(r){
+  editingRun = r.id; pendingDelete = null;
+  $("#date").value = r.date; $("#km").value = r.km;
+  $("#hr").value = Math.floor(r.sec / 3600); $("#min").value = Math.floor(r.sec % 3600 / 60); $("#sec").value = r.sec % 60;
+  $("#avgHr").value = r.hr || ""; $("#memo").value = r.memo || "";
+  syncRunForm(); $("#form").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("#runCancel").addEventListener("click", () => {
+  editingRun = null;
+  ["km", "memo", "avgHr"].forEach(id => $("#" + id).value = "");
+  ["hr", "min", "sec"].forEach(id => $("#" + id).value = "0");
+  $("#date").value = todayStr(); syncRunForm();
+});
+function dialectNote(){ return profile.pref ? "ランナーのふるさとは" + profile.pref + "。その地域の方言を、文末や語句に必ず1〜2か所入れ、ウィットのある前向きな一言にする（共通語だけの文は不可）。方言はその地域で広く知られた言い回しに限り、地域のステレオタイプや揶揄はしない。" : ""; }
+function latestText(){ const r = runs[runs.length - 1]; return r ? "\n\n今回追加された記録: " + r.date + " " + r.km.toFixed(2) + "km " + fmtTime(r.sec) + " " + fmtPace(r.sec, r.km) + (r.hr ? " 平均心拍" + r.hr + "bpm" : "") : ""; }
+const AIS = [["chatgpt", "ChatGPT", "https://chatgpt.com/"], ["gemini", "Gemini", "https://gemini.google.com/app"], ["claude", "Claude", "https://claude.ai/new"], ["perplexity", "Perplexity", "https://www.perplexity.ai/"], ["copilot", "Copilot", "https://copilot.microsoft.com/"], ["grok", "Grok", "https://grok.com/"], ["other", "その他（コピーのみ）", ""]];
+const AI_OPTS = [["builtin", "Claude（アプリ内蔵・Claude上のみ）"], ["chatgpt", "ChatGPT"], ["gemini", "Gemini"]];
+AI_OPTS.forEach(([v, t]) => addOpt($("#pAI"), v, t));
+if (!(window.claude && claude.use)) $("#pAI").querySelector('option[value="builtin"]').disabled = true;
+
+
+$("#aiAsk").addEventListener("click", async () => {
+  if (!race) return;
+  wantCheer = true;
+  const p = buildMenuPrompt(), ai = AIS.find(a => a[0] === profile.ai) || AIS[0], box = $("#aiPrompt"), msg = $("#aiMsg");
+  box.value = p;
+  if (ai[2]) window.open(ai[2], "_blank", "noopener");
+  let ok = false;
+  try { await navigator.clipboard.writeText(p); ok = true; } catch (e) {}
+  box.hidden = ok;
+  if (!ok) { box.focus(); box.select(); }
+  msg.textContent = ok ? "質問文をコピーしました。" + (ai[2] ? ai[1] + "の画面に貼り付けて送信し、" : "") + "返ってきた回答を、このページの「回答を貼り付け」欄に貼ってください。" : "自動コピーできませんでした。上の枠の文章をコピーして、" + ai[1] + "に貼り付けてください。";
+});
+$("#aiShow").addEventListener("click", () => {
+  let t = $("#aiReply").value.trim();
+  if (!t || !race) { $("#aiMsg").textContent = "回答を貼り付けてから押してください。"; return; }
+  t = t.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "");
+  const m = t.match(/^[\s「【]*ひとこと[：:][」】]?\s*([^\n]*)\n+/);
+  if (m) { showCheer(m[1].trim()); t = t.slice(m[0].length); }
+  race.comment = t; race.commentAt = todayStr(); commentMsg = ""; persist(); renderRace();
+  $("#aiReply").value = ""; $("#aiMsg").textContent = "コメントに反映しました。";
+});
+function builtin(){ return !!(window.claude && claude.use) && (profile.ai || "builtin") === "builtin"; }
+function aiName(){ const a = AI_OPTS.find(o => o[0] === (profile.ai || (window.claude && claude.use ? "builtin" : "chatgpt"))); return a ? a[1].replace(/（.*）/, "") : ""; }
+function buildMenuPrompt(){
+  const p = buildPrompt(), i = p.indexOf("\n\n今日: "), n = new Date(), wd = "日月火水木金土"[n.getDay()];
+  const head = "あなたはランニングコーチです。次のデータだけを根拠に、今日から7日間の練習メニューを日本語で作成してください。\n今日は" + (n.getMonth() + 1) + "月" + n.getDate() + "日（" + wd + "）です。\n条件:\n" +
+    "- プレーンテキストで書き、Markdown記法（表、見出し、太字）は使わない\n" +
+    "- 7日分を「12/2（水）」の形式で1日1ブロックにし、各日に「練習内容、距離(km)、ペース(分:秒/kmの範囲)、目標心拍数(bpmの範囲)、目的」を書く。休養日は「休養」とし、理由を一言添える\n" +
+    "- 最後に、1週間の合計距離と、今週の狙い、注意点を、あわせて3行以内で書く\n" +
+    "- 通算の記録と直近4週間の傾向を踏まえ、開催日までの残り日数に見合った量にする。直近の走行量から急に増やさない\n" +
+    "- プロフィールの練習強度（5段階）とリスク許容度に合わせて、量と強度を調整し、調整した点を一言で述べる\n" +
+    "- 痛みが「あり」の場合は、強度の高い練習を入れず、休養を優先し、専門家に相談するよう促す\n" +
+    "- 心拍数とペースは、データ中の「参考値」「直近の個別ラン」「プロフィール」の数値だけを根拠にする。最大心拍数が未入力なら心拍数は書かず、ペースのみ示す。推定値は推定と明記し、断定しない\n" +
+    "- データにない情報（怪我の履歴、体調など）は推測せず、前提を明記する";
+  return head + (i >= 0 ? p.slice(i) : "\n\n" + p);
+}
+function parseGoal(s){ if (!s) return 0; const p = String(s).split(":").map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : 0; }
+function recentText(){
+  const d0 = new Date(); d0.setDate(d0.getDate() - 27);
+  const a = keyOf(d0);
+  const rs = runs.filter(r => r.date >= a).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 10);
+  if (!rs.length) return "";
+  return "\n\n直近の個別ラン（最大10件）:\n" + rs.map(r => r.date + " " + r.km.toFixed(2) + "km " + fmtTime(r.sec) + " " + fmtPace(r.sec, r.km) + (r.hr ? " 平均心拍" + r.hr + "bpm" : "")).join("\n");
+}
+function refText(){
+  const L = [], km = parseFloat(race.dist);
+  if (profile.hrmax) { const m = Number(profile.hrmax); L.push("心拍ゾーン（最大心拍数に対する割合、Garmin標準の区分）: " + [[1, 50, 60], [2, 60, 70], [3, 70, 80], [4, 80, 90], [5, 90, 100]].map(z => "Z" + z[0] + " " + Math.round(m * z[1] / 100) + "–" + Math.round(m * z[2] / 100) + "bpm").join(" / ")); }
+  const g = parseGoal(race.goal);
+  if (g) L.push("目標ペース: " + fmtPace(g, km));
+  const t = profile.rDist && profile.rTime ? parseGoal(profile.rTime) : 0, rk = parseFloat(profile.rDist);
+  if (t && rk) {
+    L.push("直近レースのペース: " + fmtPace(t, rk));
+    if (rk !== km) { const e = Math.round(t * Math.pow(km / rk, 1.06)); L.push("直近レースからの換算タイム（Riegel式・指数1.06、推定値）: " + fmtTime(e) + "（" + fmtPace(e, km) + "）"); }
+  }
+  return L.length ? "\n\n参考値（計算済み）:\n" + L.join("\n") : "";
+}
+function profileText(){
+  const L = [];
+  if (profile.rDist && profile.rTime) L.push("直近のレース結果: " + (DIST[profile.rDist] || profile.rDist + "km") + " " + profile.rTime);
+  PBS.forEach(([k, t]) => { const v = (profile.pb || {})[k]; if (v) L.push("自己ベスト " + t + ": " + v); });
+  if (profile.days) L.push("週に走れる日数: " + profile.days + "日");
+  if (profile.hrmax) L.push("最大心拍数: " + profile.hrmax + "bpm");
+  if (profile.intensity) L.push("希望する練習強度（5段階、1=かなり軽め〜5=かなり高め）: " + profile.intensity);
+  if (profile.risk) L.push("リスク許容度: " + ({ low: "低（故障を避け、堅実に）", mid: "中（標準）", high: "高（攻めたメニューも可）" })[profile.risk]);
+  if (profile.pain === "yes") L.push("現在の痛みや違和感: あり"); else if (profile.pain === "no") L.push("現在の痛みや違和感: なし");
+  return "\n\nプロフィール（記載のない項目は不明）:\n" + (L.length ? L.join("\n") : "入力なし");
+}
+$("#profileForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = $("#pMsg"), rDist = $("#pRDist").value, rTime = $("#pRTime").value, hrRaw = $("#pHr").value, hr = parseInt(hrRaw, 10);
+  if (hrRaw && !(hr >= 120 && hr <= 230)) { msg.textContent = "最大心拍数は120〜230の範囲で入力してください。"; return; }
+  if (rDist && !rTime) { msg.textContent = "レース結果のタイムを選んでください。"; return; }
+  if (!rDist && rTime) { msg.textContent = "レース結果の種目を選んでください。"; return; }
+  const pb = {}; PBS.forEach(([k]) => { if (pbEls[k].value) pb[k] = pbEls[k].value; });
+  profile = { rDist, rTime: rDist ? rTime : "", days: $("#pDays").value, hrmax: hrRaw ? hr : "", pain: $("#pPain").value, ai: $("#pAI").value, pref: $("#pPref").value, intensity: $("#pInt").value, risk: $("#pRisk").value, pb };
+  persist(); msg.textContent = "保存しました。"; updateMypage(); setMypage(false); render();
+  setTimeout(() => { msg.textContent = ""; }, 3000);
+});
+fillProfile();
+$("#form").addEventListener("submit", e => {
+  e.preventDefault();
+  const date = $("#date").value, km = parseFloat($("#km").value);
+  const min = parseInt($("#min").value || "0", 10), s = parseInt($("#sec").value || "0", 10);
+  const sec = parseInt($("#hr").value || "0", 10) * 3600 + min * 60 + s;
+  if (!date) return $("#err").textContent = "日付を入力してください。";
+  if (!(km > 0)) return $("#err").textContent = "距離は0より大きい数値を入力してください。";
+  if (!(sec > 0) || s > 59) return $("#err").textContent = "時間を分と秒（0〜59）で入力してください。";
+  $("#err").textContent = "";
+  const hrRaw = $("#avgHr").value, hr = parseInt(hrRaw, 10);
+  if (hrRaw && !(hr >= 40 && hr <= 230)) return $("#err").textContent = "平均心拍数は40〜230の範囲で入力してください。";
+  const rec = { date, km: Math.round(km * 100) / 100, sec, hr: hrRaw ? hr : null, memo: $("#memo").value.trim() };
+  const idx = editingRun ? runs.findIndex(x => x.id === editingRun) : -1;
+  if (idx >= 0) runs[idx] = { ...runs[idx], ...rec }; else runs.push({ id: Date.now(), ...rec });
+  const wasEditRun = idx >= 0; editingRun = null; syncRunForm();
+  persist();
+  ["km", "memo", "avgHr"].forEach(id => $("#" + id).value = "");
+  ["hr", "min", "sec"].forEach(id => $("#" + id).value = "0");
+  if (wasEditRun) $("#date").value = todayStr();
+  (async () => { if (builtin()) { if (!wasEditRun) await cheerOnly(); if (race && daysUntil(race.date) >= 0) $("#suggest").click(); } })();
+  render();
+});
+
+try { const RT = "reset-2026-12-01"; if (localStorage.getItem("runlog.reset") !== RT) { [KEY, RKEY, "runlog.profile.v1"].forEach(k => localStorage.removeItem(k)); localStorage.setItem("runlog.reset", RT); } } catch(e){}
+runs = lsLoad();
+race = raceLoad();
+try { profile = JSON.parse(localStorage.getItem("runlog.profile.v1") || "{}") || {}; } catch(e){ profile = {}; }
+fillProfile();
+setStatus("記録はこの端末のブラウザに保存されます。");
+if (!profile.ai) setMypage(true);
+render();
+
+(async () => {
+  try {
+    if (!window.claude || !claude.use) return;
+    const [user, db] = await Promise.all([claude.use("user"), claude.use("db")]);
+    if (!user || !db) return;
+    const uid = await user.id();
+    if (!uid) return;
+    const ref = db.collection("data/users/" + uid).doc("runs");
+    const snap = await ref.get();
+    if (snap.exists && Array.isArray(snap.data().runs)) { const dd = snap.data(); runs = dd.runs.map(r => ({ ...r })); if (dd.race) race = { ...dd.race }; else if (race) await ref.set({ runs, race, profile }); if (dd.profile) { profile = { ...dd.profile }; fillProfile(); setMypage(!profile.ai); } lsSave(); }
+    else if (runs.length || race) { await ref.set({ runs, race: race || null, profile }); }
+    remote = ref;
+    setStatus("記録はこの端末とあなたのアカウントに保存されます。");
+    render();
+  } catch (e) { /* stay on local storage */ }
+})();
+</script>
+</body>
+</html>
